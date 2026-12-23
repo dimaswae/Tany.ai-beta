@@ -1,0 +1,9 @@
+google-genai==3.0.0
+langchain==1.4.9
+langchain-google-genai==4.4.3
+streamlit
+python-dotenv
+pypdf
+pandas
+pydantic
+numpy
