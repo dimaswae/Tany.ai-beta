@@ -9,25 +9,29 @@ CSS = """
 html, body, .stApp, .stMarkdown, button, textarea, h1, h2, h3 { font-family: 'Figtree', sans-serif !important; }
 .block-container { max-width: 1200px; padding-top: 3.5rem; }
 
-[data-testid="stSidebar"] { background: #B3CDE0; }
-[data-testid="stSidebar"] .stButton > button {
-    justify-content: flex-start; background: transparent; border: 0; color: #232B38;
-}
-[data-testid="stSidebar"] .stButton > button[kind="primary"] { background: #FFFFFF; font-weight: 700; }
+[data-testid="stSidebar"] { background: #DCE8F1; border-right: 1px solid #C5D6E4; }
+[data-testid="stSidebar"] .stButton > button { justify-content: flex-start; background: transparent; border: 0; color: #232B38; }
+[data-testid="stSidebar"] .stButton > button:hover { background: #C9DCEA; }
+[data-testid="stSidebar"] .stButton > button[kind="primary"] { background: #2F3A4C; color: #FFFFFF; font-weight: 600; }
 
-.stButton > button, .stDownloadButton > button { border-radius: 10px; min-height: 44px; }
+.stButton > button, .stDownloadButton > button { border-radius: 12px; min-height: 44px; }
+[data-testid="stMain"] .stButton > button[kind="secondary"]:hover { border-color: #2F3A4C; background: #EDF3F8; color: #232B38; }
+button:focus-visible { outline: 3px solid #5B8DB8; outline-offset: 2px; }
 
-.sapaan h2 { margin: 0; padding: 0; text-transform: uppercase; }
-.sapaan p { color: #5B6575; margin: 0 0 16px; }
+.sapaan h2 { margin: 0; padding: 0; font-size: 1.9rem; letter-spacing: -.01em; }
+.sapaan p { color: #5B6575; margin: 4px 0 20px; }
 
-[data-testid="stChatMessage"] { background: #FFFFFF; border: 1px solid #2F3A4C; border-radius: 16px; padding: 14px; }
+[data-testid="stChatMessage"] { background: #FFFFFF; border: 1px solid #D5DEE8; border-radius: 16px; padding: 14px 16px; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { background: #E3EDF5; border-color: #C5D6E4; }
 
-.kalender { border: 1px solid #2F3A4C; border-radius: 16px; padding: 12px; background: #FFFFFF; margin-bottom: 12px; }
-.kalender table { width: 100%; border-collapse: collapse; text-align: center; font-size: .85rem; }
-.kalender th, .kalender td { border: 0; padding: 4px 0; }
-.kalender span { display: inline-block; width: 26px; line-height: 26px; border-radius: 50%; }
+.kalender { border: 1px solid #D5DEE8; border-radius: 16px; padding: 14px; background: #FFFFFF; margin-bottom: 12px; }
+.kalender table { width: 100%; border-collapse: collapse; text-align: center; font-size: .85rem; margin-top: 8px; }
+.kalender th, .kalender td { border: 0; padding: 3px 0; }
+.kalender th { color: #5B6575; font-weight: 500; }
+.kalender span { display: inline-block; width: 28px; line-height: 28px; border-radius: 50%; }
 .kalender .hari-ini { background: #2F3A4C; color: #FFFFFF; }
 .kalender .tenggat { background: #B3CDE0; font-weight: 700; }
+.kalender small { color: #5B6575; }
 
 .ringkasan { display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: #2F3A4C; color: #FFFFFF; border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
@@ -37,9 +41,9 @@ html, body, .stApp, .stMarkdown, button, textarea, h1, h2, h3 { font-family: 'Fi
     background: #FFFFFF; color: #232B38; font-size: .8rem; font-weight: 700; }
 
 [class*="st-key-kolom_"] { background: #E9EEF3; border-radius: 16px; padding: 12px; }
-[class*="st-key-kartu_"] { background: #FFFFFF; border: 1px solid #2F3A4C !important; border-radius: 14px; }
-[class*="st-key-kartu_proses"] { background: #B3CDE0; }
-[class*="st-key-kartu_selesai"] { border-left: 8px solid #2F3A4C !important; }
+[class*="st-key-kartu_"] { background: #FFFFFF; border: 1px solid #D5DEE8 !important; border-radius: 14px; }
+[class*="st-key-kartu_proses"] { border-left: 6px solid #5B8DB8 !important; }
+[class*="st-key-kartu_selesai"] { border-left: 6px solid #3F8F6B !important; }
 </style>
 """
 
@@ -68,4 +72,7 @@ def kalender_bulan(hari_ini: date, daftar_tenggat: set[str]) -> str:
             kelas = "hari-ini" if tanggal == hari_ini else "tenggat" if tanggal.isoformat() in daftar_tenggat else ""
             baris += f'<td><span class="{kelas}">{nomor_hari}</span></td>'
         baris += "</tr>"
-    return f'<div class="kalender"><b>{hari_ini.strftime("%m / %Y")}</b><table>{baris}</table></div>'
+    bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
+             "Oktober", "November", "Desember"][hari_ini.month - 1]
+    return (f'<div class="kalender"><b>{bulan} {hari_ini.year}</b><table>{baris}</table>'
+            '<small>Gelap: hari ini. Biru: tenggat.</small></div>')

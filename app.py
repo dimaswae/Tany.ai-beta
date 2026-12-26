@@ -1,4 +1,4 @@
-"""Tampilan Streamlit Tany.AI. Jalankan: streamlit run streamlit_app.py"""
+"""Tampilan Streamlit Tany.AI. Jalankan: streamlit run app.py"""
 
 import os
 from datetime import date
@@ -14,11 +14,16 @@ from rencana import cari_rencana, hari_ini, id_baru, ke_markdown, muat_ruang, si
 load_dotenv()
 st.set_page_config(page_title="Tany.AI", page_icon=":material/school:", layout="wide")
 
-CONTOH_PERTANYAAN = [
-    "Apa syarat mengajukan kerja praktik?",
-    "Buatkan rencana sidang proposal dalam 2 bulan",
-    "Bagaimana alur pengajuan tugas akhir?",
-]
+CONTOH_PERTANYAAN = {
+    "Apa syarat mengajukan kerja praktik?": ":material/work:",
+    "Buatkan rencana sidang proposal dalam 2 bulan": ":material/event_note:",
+    "Bagaimana alur pengajuan tugas akhir?": ":material/menu_book:",
+}
+NAMA_ALAT = {
+    "cari_dokumen": "Mencari di dokumen kampus",
+    "simpan_rencana": "Menyimpan rencana",
+    "perbarui_progres": "Memperbarui progres",
+}
 KOLOM_KANBAN = {"belum": "Belum mulai", "proses": "Dikerjakan", "selesai": "Selesai"}
 
 
@@ -40,6 +45,11 @@ def siapkan_gudang():
 
 
 def tampilkan_detail(pesan):
+    if st.session_state.get("lihat_langkah") and pesan.get("jejak_alat"):
+        with st.expander("Langkah agent", expanded=True):
+            for nomor, jejak in enumerate(pesan["jejak_alat"], start=1):
+                nama = jejak.split("(", 1)[0]
+                st.markdown(f"{nomor}. {NAMA_ALAT.get(nama, nama)} (`{nama}`)")
     if pesan.get("sumber"):
         with st.expander("Sumber"):
             for nomor, sumber in enumerate(pesan["sumber"], start=1):
@@ -63,6 +73,7 @@ def hitung_progres(rencana):
 def tampilkan_sidebar(ruang):
     with st.sidebar:
         st.header("Tany.AI")
+        st.caption("Penasihat dan perencana akademik mahasiswa UIN Bandung")
         st.button(
             "Tanya jawab",
             icon=":material/chat:",
@@ -84,6 +95,8 @@ def tampilkan_sidebar(ruang):
                 on_click=pilih_tampilan,
                 args=(rencana["id"],),
             )
+        st.divider()
+        st.toggle("Tampilkan langkah agent", key="lihat_langkah")
         st.caption("Bookmark alamat halaman ini untuk membuka lagi chat dan rencanamu.")
 
 
@@ -200,8 +213,8 @@ else:
                 st.markdown(pesan["content"])
                 tampilkan_detail(pesan)
         if not ruang["riwayat"] and not pertanyaan:
-            for contoh in CONTOH_PERTANYAAN:
-                if st.button(contoh, use_container_width=True):
+            for contoh, ikon in CONTOH_PERTANYAAN.items():
+                if st.button(contoh, icon=ikon, use_container_width=True):
                     pertanyaan = contoh
 
         if pertanyaan:
@@ -209,7 +222,7 @@ else:
             with st.chat_message("user"):
                 st.markdown(pertanyaan)
             try:
-                with st.spinner("Agent sedang bekerja..."):
+                with st.spinner("Membaca dokumen dan menyusun jawaban..."):
                     isi_jawaban, jejak_alat, sumber = jawab(
                         siapkan_client(api_key), gudang, pertanyaan, ruang
                     )
@@ -222,3 +235,4 @@ else:
             ]
             simpan_ruang(id_ruang, ruang)
             st.rerun()
+        st.caption("Jawaban bukan keputusan resmi. Konfirmasi urusan penting ke layanan akademik.")
