@@ -1,5 +1,3 @@
-"""Gaya biru lembut Tany.AI beserta komponen HTML kecil."""
-
 import calendar
 import html
 from datetime import date

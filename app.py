@@ -40,10 +40,6 @@ def siapkan_gudang():
 
 
 def tampilkan_detail(pesan):
-    if pesan.get("jejak_alat"):
-        with st.expander("Langkah agent"):
-            for nomor, langkah in enumerate(pesan["jejak_alat"], start=1):
-                st.text(f"{nomor}. {langkah}")
     if pesan.get("sumber"):
         with st.expander("Sumber"):
             for nomor, sumber in enumerate(pesan["sumber"], start=1):
